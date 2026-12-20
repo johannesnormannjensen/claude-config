@@ -52,16 +52,6 @@ if [ -d "$SCRIPT_DIR/skills" ]; then
   done
 fi
 
-# Workflows — symlink each workflow script
-if [ -d "$SCRIPT_DIR/workflows" ]; then
-  mkdir -p "$CLAUDE_DIR/workflows"
-  for wf in "$SCRIPT_DIR/workflows"/*.js; do
-    [ -f "$wf" ] || continue
-    ln -sf "$wf" "$CLAUDE_DIR/workflows/$(basename "$wf")"
-    echo "  Linked workflow: $(basename "$wf")"
-  done
-fi
-
 # herdr — symlink the config (keybinds mirror the Omarchy tmux setup)
 HERDR_DIR="$HOME/.config/herdr"
 mkdir -p "$HERDR_DIR"
@@ -70,15 +60,6 @@ if [ -f "$HERDR_DIR/config.toml" ] && [ ! -L "$HERDR_DIR/config.toml" ]; then
 else
   ln -sf "$SCRIPT_DIR/herdr/config.toml" "$HERDR_DIR/config.toml"
   echo "  Linked herdr/config.toml"
-fi
-
-# Mods — this repo is a folder marketplace, so installed mods are read from it (edit + /reload-plugins)
-if command -v claude >/dev/null 2>&1; then
-  # Re-runs find both already there; that is not a failure.
-  claude plugin marketplace add "$SCRIPT_DIR" >/dev/null 2>&1 && echo "  Added marketplace: claude-config" || true
-  claude plugin install crew-board@claude-config >/dev/null 2>&1 && echo "  Installed mod: crew-board" || echo "  crew-board not installed (already installed?)"
-else
-  echo "  Skipped mods (claude not on PATH): claude plugin marketplace add $SCRIPT_DIR && claude plugin install crew-board@claude-config"
 fi
 
 # Plugins — install from official marketplace
